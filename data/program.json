@@ -1,0 +1,555 @@
+{
+  "version": 1,
+  "settings": {
+    "weeklyStrengthGoal": 3,
+    "weeklyActiveKcalGoal": 1500,
+    "heavyYesterdayKcalThreshold": 600,
+    "defaultRestSec": 90,
+    "keepScreenAwake": true
+  },
+  "exercises": [
+    {
+      "id": "leg_press",
+      "name": "Жим ногами в тренажёре",
+      "equipment": "machine",
+      "muscle": "legs",
+      "weightStep": 5,
+      "restSec": 120,
+      "isCompound": true,
+      "alternatives": [
+        {
+          "id": "barbell_squat",
+          "name": "Приседания со штангой",
+          "equipment": "free_weight",
+          "inCatalog": true,
+          "note": "Тот же упор на квадрицепс и ягодицы, рабочий вес ниже — начните с запасом"
+        },
+        {
+          "id": "db_goblet_squat",
+          "name": "Гоблет-приседания с гантелью",
+          "equipment": "free_weight",
+          "inCatalog": false,
+          "note": "Одна гантель у груди, удобно делать в любом свободном углу зала"
+        }
+      ]
+    },
+    {
+      "id": "bench_press",
+      "name": "Жим штанги лёжа",
+      "equipment": "free_weight",
+      "muscle": "chest",
+      "weightStep": 2.5,
+      "restSec": 120,
+      "isCompound": true,
+      "alternatives": [
+        {
+          "id": "db_bench_press",
+          "name": "Жим гантелей лёжа на горизонтальной скамье",
+          "equipment": "free_weight",
+          "inCatalog": false,
+          "note": "Записывайте вес одной гантели, амплитуда чуть глубже"
+        },
+        {
+          "id": "flat_chest_machine",
+          "name": "Жим от груди сидя в тренажёре",
+          "equipment": "machine",
+          "inCatalog": false,
+          "note": "Фиксированная траектория — быстро и безопасно без страхующего"
+        }
+      ]
+    },
+    {
+      "id": "lat_pulldown",
+      "name": "Тяга верхнего блока к груди",
+      "equipment": "machine",
+      "muscle": "back",
+      "weightStep": 2.5,
+      "restSec": 90,
+      "isCompound": true,
+      "alternatives": [
+        {
+          "id": "close_grip_pulldown",
+          "name": "Тяга блока узким нейтральным хватом",
+          "equipment": "machine",
+          "inCatalog": true,
+          "note": "Смените рукоять на V-образную, рабочий вес обычно близок"
+        },
+        {
+          "id": "assisted_pullup",
+          "name": "Подтягивания в гравитроне или с резиной",
+          "equipment": "machine",
+          "inCatalog": false,
+          "note": "Записывайте вес противовеса в заметке; та же вертикальная тяга"
+        }
+      ]
+    },
+    {
+      "id": "seated_leg_curl",
+      "name": "Сгибание ног сидя в тренажёре",
+      "equipment": "machine",
+      "muscle": "legs",
+      "weightStep": 2.5,
+      "restSec": 75,
+      "isCompound": false,
+      "alternatives": [
+        {
+          "id": "lying_leg_curl",
+          "name": "Сгибание ног лёжа в тренажёре",
+          "equipment": "machine",
+          "inCatalog": false,
+          "note": "Прямой аналог на заднюю поверхность бедра, вес обычно чуть ниже"
+        },
+        {
+          "id": "db_lying_leg_curl",
+          "name": "Сгибание ног с гантелью лёжа на скамье",
+          "equipment": "free_weight",
+          "inCatalog": false,
+          "note": "Зажмите лёгкую гантель стопами и работайте плавно без рывков"
+        }
+      ]
+    },
+    {
+      "id": "lateral_raise",
+      "name": "Махи гантелями в стороны",
+      "equipment": "free_weight",
+      "muscle": "shoulders",
+      "weightStep": 1.25,
+      "restSec": 60,
+      "isCompound": false,
+      "alternatives": [
+        {
+          "id": "cable_lateral_raise",
+          "name": "Отведение руки в сторону на нижнем блоке",
+          "equipment": "machine",
+          "inCatalog": false,
+          "note": "Равномерное натяжение в нижней точке, поочерёдно каждой рукой"
+        },
+        {
+          "id": "lateral_raise_machine",
+          "name": "Разведения рук в стороны в тренажёре",
+          "equipment": "machine",
+          "inCatalog": false,
+          "note": "Проще изолировать среднюю дельту без раскачки корпуса"
+        }
+      ]
+    },
+    {
+      "id": "tricep_pushdown",
+      "name": "Разгибание рук на блоке (трицепс)",
+      "equipment": "machine",
+      "muscle": "arms",
+      "weightStep": 2.5,
+      "restSec": 60,
+      "isCompound": false,
+      "alternatives": [
+        {
+          "id": "db_overhead_tricep_ext",
+          "name": "Разгибание рук с гантелью из-за головы",
+          "equipment": "free_weight",
+          "inCatalog": false,
+          "note": "Держите одну гантель двумя руками, локти направлены вверх"
+        },
+        {
+          "id": "ez_skullcrusher",
+          "name": "Французский жим с EZ-грифом лёжа",
+          "equipment": "free_weight",
+          "inCatalog": false,
+          "note": "Удобнее для запястий, опускайте гриф чуть за голову"
+        }
+      ]
+    },
+    {
+      "id": "standing_calf_raise",
+      "name": "Подъём на носки в тренажёре",
+      "equipment": "machine",
+      "muscle": "legs",
+      "weightStep": 5,
+      "restSec": 60,
+      "isCompound": false,
+      "alternatives": [
+        {
+          "id": "seated_calf_raise",
+          "name": "Подъём на носки сидя в тренажёре",
+          "equipment": "machine",
+          "inCatalog": false,
+          "note": "Больше включает камбаловидную мышцу, пауза 1–2 с внизу"
+        },
+        {
+          "id": "single_leg_db_calf_raise",
+          "name": "Подъём на носок одной ноги с гантелью",
+          "equipment": "free_weight",
+          "inCatalog": false,
+          "note": "Встаньте носком на степ или блин, свободной рукой держитесь за опору"
+        }
+      ]
+    },
+    {
+      "id": "rdl_dumbbell",
+      "name": "Румынская тяга с гантелями",
+      "equipment": "free_weight",
+      "muscle": "legs",
+      "weightStep": 2.5,
+      "restSec": 120,
+      "isCompound": true,
+      "alternatives": [
+        {
+          "id": "rdl_barbell",
+          "name": "Румынская тяга со штангой",
+          "equipment": "free_weight",
+          "inCatalog": false,
+          "note": "Удобнее при больших рабочих весах, ведите гриф близко к бёдрам"
+        },
+        {
+          "id": "hyperextension",
+          "name": "Гиперэкстензия (акцент на заднюю цепь)",
+          "equipment": "bodyweight",
+          "inCatalog": false,
+          "note": "Опустите подушку ниже таза, при необходимости возьмите блин"
+        }
+      ]
+    },
+    {
+      "id": "incline_chest_machine",
+      "name": "Жим в тренажёре на наклонную грудь",
+      "equipment": "machine",
+      "muscle": "chest",
+      "weightStep": 2.5,
+      "restSec": 90,
+      "isCompound": true,
+      "alternatives": [
+        {
+          "id": "incline_db_press",
+          "name": "Жим гантелей на наклонной скамье",
+          "equipment": "free_weight",
+          "inCatalog": true,
+          "note": "Угол скамьи 30°, записывайте вес одной гантели"
+        },
+        {
+          "id": "incline_barbell_press",
+          "name": "Жим штанги на наклонной скамье",
+          "equipment": "free_weight",
+          "inCatalog": false,
+          "note": "Полный аналог по углу на верхнюю часть грудных"
+        }
+      ]
+    },
+    {
+      "id": "seated_cable_row",
+      "name": "Горизонтальная тяга блока сидя",
+      "equipment": "machine",
+      "muscle": "back",
+      "weightStep": 2.5,
+      "restSec": 90,
+      "isCompound": true,
+      "alternatives": [
+        {
+          "id": "one_arm_db_row",
+          "name": "Тяга гантели одной рукой",
+          "equipment": "free_weight",
+          "inCatalog": true,
+          "note": "Почти без нагрузки на поясницу за счёт упора рукой в скамью"
+        },
+        {
+          "id": "chest_supported_row_machine",
+          "name": "Тяга в тренажёре с упором в грудь",
+          "equipment": "machine",
+          "inCatalog": false,
+          "note": "Выключает читинг корпусом, акцент на середину спины"
+        }
+      ]
+    },
+    {
+      "id": "db_overhead_press",
+      "name": "Жим гантелей сидя вверх",
+      "equipment": "free_weight",
+      "muscle": "shoulders",
+      "weightStep": 2.5,
+      "restSec": 90,
+      "isCompound": true,
+      "alternatives": [
+        {
+          "id": "shoulder_press_machine",
+          "name": "Жим от плеч сидя в тренажёре",
+          "equipment": "machine",
+          "inCatalog": false,
+          "note": "Стабильная траектория, удобно дорабатывать последние повторы"
+        },
+        {
+          "id": "barbell_overhead_press",
+          "name": "Армейский жим штанги сидя или стоя",
+          "equipment": "free_weight",
+          "inCatalog": false,
+          "note": "Спинка на 75–85° или стоя с напряжённым корпусом"
+        }
+      ]
+    },
+    {
+      "id": "db_bicep_curl",
+      "name": "Подъём гантелей на бицепс",
+      "equipment": "free_weight",
+      "muscle": "arms",
+      "weightStep": 1.25,
+      "restSec": 60,
+      "isCompound": false,
+      "alternatives": [
+        {
+          "id": "hammer_curl",
+          "name": "Сгибания рук «молот» с гантелями",
+          "equipment": "free_weight",
+          "inCatalog": true,
+          "note": "Нейтральный хват — добавит работу брахиалису и предплечьям"
+        },
+        {
+          "id": "cable_bicep_curl",
+          "name": "Сгибание рук на нижнем блоке",
+          "equipment": "machine",
+          "inCatalog": false,
+          "note": "Постоянное натяжение бицепса по всей амплитуде"
+        }
+      ]
+    },
+    {
+      "id": "cable_crunch",
+      "name": "Скручивания на верхнем блоке",
+      "equipment": "machine",
+      "muscle": "core",
+      "weightStep": 2.5,
+      "restSec": 60,
+      "isCompound": false,
+      "alternatives": [
+        {
+          "id": "hanging_knee_raise",
+          "name": "Подъём коленей в висе или в упоре",
+          "equipment": "bodyweight",
+          "inCatalog": false,
+          "note": "Подкручивайте таз к груди, а не просто поднимайте бедра"
+        },
+        {
+          "id": "ab_crunch_machine",
+          "name": "Скручивания в тренажёре на пресс",
+          "equipment": "machine",
+          "inCatalog": false,
+          "note": "Ближайший аналог с удобным дозированием отягощения"
+        }
+      ]
+    },
+    {
+      "id": "barbell_squat",
+      "name": "Приседания со штангой",
+      "equipment": "free_weight",
+      "muscle": "legs",
+      "weightStep": 2.5,
+      "restSec": 120,
+      "isCompound": true,
+      "alternatives": [
+        {
+          "id": "leg_press",
+          "name": "Жим ногами в тренажёре",
+          "equipment": "machine",
+          "inCatalog": true,
+          "note": "Снимает осевую нагрузку со спины, вес платформы выше штанги"
+        },
+        {
+          "id": "hack_squat",
+          "name": "Приседания в гакк-тренажёре",
+          "equipment": "machine",
+          "inCatalog": false,
+          "note": "Отличная замена при занятой силовой раме с акцентом на квадрицепс"
+        }
+      ]
+    },
+    {
+      "id": "incline_db_press",
+      "name": "Жим гантелей на наклонной скамье",
+      "equipment": "free_weight",
+      "muscle": "chest",
+      "weightStep": 2.5,
+      "restSec": 90,
+      "isCompound": true,
+      "alternatives": [
+        {
+          "id": "incline_chest_machine",
+          "name": "Жим в тренажёре на наклонную грудь",
+          "equipment": "machine",
+          "inCatalog": true,
+          "note": "Точно повторяет вектор нагрузки на верх груди"
+        },
+        {
+          "id": "incline_smith_press",
+          "name": "Жим в тренажёре Смита на наклонной скамье",
+          "equipment": "machine",
+          "inCatalog": false,
+          "note": "Подкатите скамью под 30° — удобно и не нужны гантели"
+        }
+      ]
+    },
+    {
+      "id": "one_arm_db_row",
+      "name": "Тяга гантели одной рукой",
+      "equipment": "free_weight",
+      "muscle": "back",
+      "weightStep": 2.5,
+      "restSec": 90,
+      "isCompound": true,
+      "alternatives": [
+        {
+          "id": "seated_cable_row",
+          "name": "Горизонтальная тяга блока сидя",
+          "equipment": "machine",
+          "inCatalog": true,
+          "note": "Две руки одновременно, экономит время в переполненном зале"
+        },
+        {
+          "id": "chest_supported_db_row",
+          "name": "Тяга гантелей лёжа грудью на наклонной скамье",
+          "equipment": "free_weight",
+          "inCatalog": false,
+          "note": "Разгружает поясницу и убирает рывок спиной"
+        }
+      ]
+    },
+    {
+      "id": "close_grip_pulldown",
+      "name": "Тяга блока узким нейтральным хватом",
+      "equipment": "machine",
+      "muscle": "back",
+      "weightStep": 2.5,
+      "restSec": 90,
+      "isCompound": true,
+      "alternatives": [
+        {
+          "id": "lat_pulldown",
+          "name": "Тяга верхнего блока к груди",
+          "equipment": "machine",
+          "inCatalog": true,
+          "note": "Та же вертикальная тяга широким хватом, чуть меньше работы бицепса"
+        },
+        {
+          "id": "neutral_grip_pullup",
+          "name": "Подтягивания параллельным хватом",
+          "equipment": "bodyweight",
+          "inCatalog": false,
+          "note": "Своим весом или в гравитроне, если все блоки заняты"
+        }
+      ]
+    },
+    {
+      "id": "leg_extension",
+      "name": "Разгибание ног в тренажёре",
+      "equipment": "machine",
+      "muscle": "legs",
+      "weightStep": 2.5,
+      "restSec": 75,
+      "isCompound": false,
+      "alternatives": [
+        {
+          "id": "reverse_lunge_db",
+          "name": "Обратные выпады с гантелями",
+          "equipment": "free_weight",
+          "inCatalog": false,
+          "note": "Шаг назад даёт хороший контроль и акцент на переднюю часть бедра"
+        },
+        {
+          "id": "goblet_squat_heels_up",
+          "name": "Гоблет-приседания с пятками на блинах",
+          "equipment": "free_weight",
+          "inCatalog": false,
+          "note": "Небольшой подъём пяток смещает фокус на квадрицепс"
+        }
+      ]
+    },
+    {
+      "id": "face_pull",
+      "name": "Тяга каната к лицу",
+      "equipment": "machine",
+      "muscle": "shoulders",
+      "weightStep": 2.5,
+      "restSec": 60,
+      "isCompound": false,
+      "alternatives": [
+        {
+          "id": "reverse_pec_deck",
+          "name": "Обратные разведения рук в тренажёре «бабочка»",
+          "equipment": "machine",
+          "inCatalog": false,
+          "note": "Сядьте лицом к спинке и сводите лопатки плавно"
+        },
+        {
+          "id": "rear_delt_db_fly",
+          "name": "Разведения гантелей в наклоне (задняя дельта)",
+          "equipment": "free_weight",
+          "inCatalog": false,
+          "note": "Берите лёгкий вес, можно выполнять сидя на краю скамьи"
+        }
+      ]
+    },
+    {
+      "id": "hammer_curl",
+      "name": "Сгибания рук «молот» с гантелями",
+      "equipment": "free_weight",
+      "muscle": "arms",
+      "weightStep": 1.25,
+      "restSec": 60,
+      "isCompound": false,
+      "alternatives": [
+        {
+          "id": "db_bicep_curl",
+          "name": "Подъём гантелей на бицепс",
+          "equipment": "free_weight",
+          "inCatalog": true,
+          "note": "Прямой хват с супинацией, смещает акцент с предплечий на бицепс"
+        },
+        {
+          "id": "rope_cable_curl",
+          "name": "Сгибание рук с канатом на нижнем блоке",
+          "equipment": "machine",
+          "inCatalog": false,
+          "note": "Такой же нейтральный хват, но с постоянным натяжением троса"
+        }
+      ]
+    }
+  ],
+  "templates": [
+    {
+      "id": "tpl_a",
+      "name": "Фуллбоди A (Низ + жим)",
+      "items": [
+        { "exerciseId": "leg_press", "sets": 3, "repRange": "8-10" },
+        { "exerciseId": "bench_press", "sets": 4, "repRange": "8-10" },
+        { "exerciseId": "lat_pulldown", "sets": 3, "repRange": "10-12" },
+        { "exerciseId": "seated_leg_curl", "sets": 3, "repRange": "10-12" },
+        { "exerciseId": "lateral_raise", "sets": 3, "repRange": "12-15" },
+        { "exerciseId": "tricep_pushdown", "sets": 3, "repRange": "10-12" },
+        { "exerciseId": "standing_calf_raise", "sets": 3, "repRange": "12-15" }
+      ]
+    },
+    {
+      "id": "tpl_b",
+      "name": "Фуллбоди B (Задняя цепь + плечи)",
+      "items": [
+        { "exerciseId": "rdl_dumbbell", "sets": 4, "repRange": "8-10" },
+        { "exerciseId": "incline_chest_machine", "sets": 3, "repRange": "10-12" },
+        { "exerciseId": "seated_cable_row", "sets": 4, "repRange": "10-12" },
+        { "exerciseId": "db_overhead_press", "sets": 3, "repRange": "8-10" },
+        { "exerciseId": "db_bicep_curl", "sets": 3, "repRange": "10-12" },
+        { "exerciseId": "cable_crunch", "sets": 3, "repRange": "12-15" }
+      ]
+    },
+    {
+      "id": "tpl_c",
+      "name": "Фуллбоди C (Свободные веса + спина)",
+      "items": [
+        { "exerciseId": "barbell_squat", "sets": 3, "repRange": "8-10" },
+        { "exerciseId": "incline_db_press", "sets": 3, "repRange": "8-12" },
+        { "exerciseId": "one_arm_db_row", "sets": 3, "repRange": "10-12" },
+        { "exerciseId": "close_grip_pulldown", "sets": 3, "repRange": "10-12" },
+        { "exerciseId": "leg_extension", "sets": 3, "repRange": "12-15" },
+        { "exerciseId": "face_pull", "sets": 3, "repRange": "12-15" },
+        { "exerciseId": "hammer_curl", "sets": 3, "repRange": "10-12" }
+      ]
+    }
+  ],
+  "workouts": [],
+  "extraActivities": [],
+  "bodyMetrics": []
+}
