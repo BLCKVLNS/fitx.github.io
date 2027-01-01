@@ -1,8 +1,13 @@
+# Системные файлы macOS
 .DS_Store
-echo ".DS_Store" > .gitignore
-git init
-git add .
-git commit -m "PulseLog PWA ready for GitHub Pages"
-git branch -M main
-git remote add origin https://github.com/<ВАШ_ЛОГИН>/fitness-app.git
-git push -u origin main
+._*
+.Spotlight-V100
+.Trashes
+
+# Локальные настройки VS Code
+.vscode/
+
+# Временные скрипты и личные бэкапы тренировок
+make_icons.py
+fitness-backup-*.json
+*.log
