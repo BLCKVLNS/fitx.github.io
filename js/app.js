@@ -229,12 +229,15 @@ function normalizeState(raw) {
   const rawExercises = Array.isArray(raw.exercises) && raw.exercises.length
     ? raw.exercises
     : clone(seedData.exercises);
-  const exercises = rawExercises.map(ex => {
+    const exercises = rawExercises.map(ex => {
+    if (Array.isArray(ex.alternatives)) return ex;
     const def = seedData.exercises.find(d => d.id === ex.id);
-    return def && Array.isArray(def.alternatives)
-      ? { ...ex, alternatives: clone(def.alternatives) }
-      : ex;
+    return {
+      ...ex,
+      alternatives: def && Array.isArray(def.alternatives) ? clone(def.alternatives) : []
+    };
   });
+
   return {
     version: 1,
     isDemo: Boolean(raw.isDemo),
@@ -1247,6 +1250,14 @@ function renderPlan() {
 }
 
 /* ---- Modals ---- */
+function rerenderModalKeepScroll() {
+  const prev = document.querySelector('#modal-root .modal-sheet');
+  const scrollTop = prev ? prev.scrollTop : 0;
+  renderModal();
+  const next = document.querySelector('#modal-root .modal-sheet');
+  if (next) next.scrollTop = scrollTop;
+}
+
 function renderModal() {
   const root = document.getElementById('modal-root');
   const m = ui.modal;
@@ -1440,17 +1451,25 @@ function renderModal() {
         </div>
       </div>
     `;
-  } else if (m.type === 'exerciseEditor') {
+    } else if (m.type === 'exerciseEditor') {
     const d = m.draft;
+    const alts = Array.isArray(d.alternatives) ? d.alternatives : [];
+    const catalogCandidates = state.exercises.filter(e => e.id !== d.id);
+    const hasSeedAlts = Boolean(
+      !m.isNew && seedData?.exercises?.some(e => e.id === d.id && Array.isArray(e.alternatives) && e.alternatives.length)
+    );
+
     root.innerHTML = `
-      <div class="modal-backdrop" onclick="if(event.target===this)App.closeModal()">
+      <div class="modal-backdrop fullscreen">
         <div class="modal-sheet">
           <div class="row-between" style="margin-bottom:10px">
-            <h2 style="margin:0;font-size:18px">${m.isNew ? 'Новое упражнение' : 'Редактировать упражнение'}</h2>
+            <h2 style="margin:0;font-size:19px">${m.isNew ? 'Новое упражнение' : 'Редактор упражнения'}</h2>
             <button class="btn-icon" onclick="App.closeModal()">✕</button>
           </div>
           <div class="stack">
-            <label class="field">Название<input type="text" value="${esc(d.name)}" oninput="App.editExDraft('name', this.value)"></label>
+            <label class="field">Название
+              <input type="text" value="${esc(d.name)}" oninput="App.editExDraft('name', this.value)">
+            </label>
             <div class="grid-2">
               <label class="field">Группа мышц
                 <select onchange="App.editExDraft('muscle', this.value)">
@@ -1479,15 +1498,82 @@ function renderModal() {
                 <span class="switch-slider"></span>
               </label>
             </div>
-            <div class="row" style="gap:8px">
-              ${!m.isNew ? `<button class="btn btn-danger" onclick="App.deleteExercise('${esc(d.id)}')">Удалить</button>` : ''}
-              <button class="btn btn-primary" style="flex:1" onclick="App.saveExercise()">Сохранить</button>
+
+            <div style="border-top:1px solid var(--border);padding-top:12px">
+              <div class="row-between" style="margin-bottom:8px">
+                <div class="row" style="gap:6px">
+                  <strong class="small">Альтернативы (⇄ замены)</strong>
+                  <span class="badge badge-neutral">${alts.length}</span>
+                </div>
+                ${hasSeedAlts ? `<button type="button" class="btn btn-sm btn-ghost" onclick="App.resetAltsToSeed()">Вернуть стандарт</button>` : ''}
+              </div>
+
+              ${alts.length ? `
+                <div class="stack" style="margin-bottom:10px">
+                  ${alts.map((alt, idx) => `
+                    <div class="card" id="alt-card-${idx}" style="margin:0;padding:11px;background:#10141a">
+                      <div class="row-between" style="margin-bottom:8px">
+                        <div class="row" style="gap:6px">
+                          <span class="xs" style="font-weight:700">#${idx + 1}</span>
+                          <span class="badge ${alt.inCatalog ? 'badge-green' : 'badge-neutral'}">${alt.inCatalog ? 'В базе' : 'Разовая'}</span>
+                        </div>
+                        <div class="row" style="gap:4px">
+                          <button type="button" class="btn btn-sm btn-ghost" ${idx === 0 ? 'disabled' : ''} onclick="App.moveAlt(${idx}, -1)">↑</button>
+                          <button type="button" class="btn btn-sm btn-ghost" ${idx === alts.length - 1 ? 'disabled' : ''} onclick="App.moveAlt(${idx}, 1)">↓</button>
+                          <button type="button" class="btn btn-sm btn-ghost" onclick="App.removeAlt(${idx})">✕</button>
+                        </div>
+                      </div>
+
+                      <div class="segmented" style="margin-bottom:9px">
+                        <button type="button" class="${alt.inCatalog ? 'active' : ''}" onclick="App.setAltMode(${idx}, true)">Из базы</button>
+                        <button type="button" class="${!alt.inCatalog ? 'active' : ''}" onclick="App.setAltMode(${idx}, false)">Разовая</button>
+                      </div>
+
+                      <div class="stack" style="gap:8px">
+                        ${alt.inCatalog ? `
+                          <label class="field">Упражнение из базы
+                            <select onchange="App.selectAltCatalog(${idx}, this.value)">
+                              ${catalogCandidates.map(e => {
+                                const usedElsewhere = alts.some((o, oi) => oi !== idx && o.inCatalog && o.id === e.id);
+                                return `<option value="${esc(e.id)}" ${e.id === alt.id ? 'selected' : ''} ${usedElsewhere ? 'disabled' : ''}>${esc(e.name)} (${MUSCLE_LABELS[e.muscle] || e.muscle})${usedElsewhere ? ' — уже есть' : ''}</option>`;
+                              }).join('')}
+                            </select>
+                          </label>
+                          <div class="xs">Инвентарь подтянется автоматически: ${EQUIP_LABELS[alt.equipment] || alt.equipment}</div>
+                        ` : `
+                          <label class="field">Название замены
+                            <input type="text" id="alt-name-${idx}" placeholder="Например: Жим гантелей лёжа" value="${esc(alt.name)}" oninput="App.editAltField(${idx}, 'name', this.value)">
+                          </label>
+                          <label class="field">Инвентарь
+                            <select onchange="App.editAltField(${idx}, 'equipment', this.value)">
+                              ${Object.keys(EQUIP_LABELS).map(k => `<option value="${k}" ${alt.equipment === k ? 'selected' : ''}>${EQUIP_LABELS[k]}</option>`).join('')}
+                            </select>
+                          </label>
+                        `}
+                        <label class="field">Подсказка при замене
+                          <textarea rows="2" style="resize:vertical" placeholder="Вес одной гантели, угол скамьи, хват..." oninput="App.editAltField(${idx}, 'note', this.value)">${esc(alt.note || '')}</textarea>
+                        </label>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : `<div class="xs" style="margin-bottom:10px">Замен пока нет — кнопка «⇄ Заменить» в зале появится после добавления.</div>`}
+
+              <div class="grid-2">
+                <button type="button" class="btn btn-sm" onclick="App.addAlt(true)">+ Из базы</button>
+                <button type="button" class="btn btn-sm" onclick="App.addAlt(false)">+ Разовая</button>
+              </div>
+            </div>
+
+            <div class="row" style="gap:8px;margin-top:6px">
+              ${!m.isNew ? `<button type="button" class="btn btn-danger" onclick="App.deleteExercise('${esc(d.id)}')">Удалить</button>` : ''}
+              <button type="button" class="btn btn-primary" style="flex:1" onclick="App.saveExercise()">Сохранить</button>
             </div>
           </div>
         </div>
       </div>
     `;
-  } else if (m.type === 'templateEditor') {
+} else if (m.type === 'templateEditor') {
     const d = m.draft;
     root.innerHTML = `
       <div class="modal-backdrop fullscreen">
@@ -1993,10 +2079,13 @@ window.App = {
   },
 
   /* Exercises CRUD */
+    /* Exercises CRUD */
   openExerciseEditor(id) {
     if (id) {
       const ex = getExercise(id);
-      ui.modal = { type: 'exerciseEditor', isNew: false, draft: clone(ex) };
+      const draft = clone(ex);
+      if (!Array.isArray(draft.alternatives)) draft.alternatives = [];
+      ui.modal = { type: 'exerciseEditor', isNew: false, draft };
     } else {
       ui.modal = {
         type: 'exerciseEditor',
@@ -2010,17 +2099,174 @@ window.App = {
     if (!ui.modal || ui.modal.type !== 'exerciseEditor') return;
     ui.modal.draft[field] = val;
   },
+  addAlt(inCatalog) {
+    const d = ui.modal?.draft;
+    if (!d) return;
+    if (!Array.isArray(d.alternatives)) d.alternatives = [];
+
+    if (inCatalog) {
+      const usedIds = new Set(d.alternatives.filter(a => a.inCatalog).map(a => a.id));
+      const pool = state.exercises.filter(e => e.id !== d.id && !usedIds.has(e.id));
+      const pick = pool.find(e => e.muscle === d.muscle) || pool[0];
+      if (!pick) {
+        toast('Нет свободных упражнений в базе для добавления');
+        return;
+      }
+      d.alternatives.push({
+        id: pick.id,
+        name: pick.name,
+        equipment: pick.equipment,
+        inCatalog: true,
+        note: ''
+      });
+    } else {
+      d.alternatives.push({
+        id: uid('alt'),
+        name: '',
+        equipment: d.equipment || 'machine',
+        inCatalog: false,
+        note: ''
+      });
+    }
+
+    const idx = d.alternatives.length - 1;
+    rerenderModalKeepScroll();
+    setTimeout(() => {
+      document.getElementById(`alt-card-${idx}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      if (!inCatalog) document.getElementById(`alt-name-${idx}`)?.focus();
+    }, 40);
+  },
+  setAltMode(idx, inCatalog) {
+    const d = ui.modal?.draft;
+    const alt = d?.alternatives?.[idx];
+    if (!alt || Boolean(alt.inCatalog) === Boolean(inCatalog)) return;
+
+    if (inCatalog) {
+      const usedIds = new Set(d.alternatives.filter((a, i) => i !== idx && a.inCatalog).map(a => a.id));
+      const pool = state.exercises.filter(e => e.id !== d.id && !usedIds.has(e.id));
+      const pick = pool.find(e => e.muscle === d.muscle) || pool[0];
+      if (!pick) {
+        toast('Нет доступных упражнений в базе');
+        return;
+      }
+      d.alternatives[idx] = {
+        id: pick.id,
+        name: pick.name,
+        equipment: pick.equipment,
+        inCatalog: true,
+        note: alt.note || ''
+      };
+    } else {
+      // Новый ID обязателен, чтобы resolveEntryExercise не подтянул старое упражнение из базы
+      d.alternatives[idx] = {
+        id: uid('alt'),
+        name: alt.name || '',
+        equipment: alt.equipment || d.equipment || 'machine',
+        inCatalog: false,
+        note: alt.note || ''
+      };
+    }
+    rerenderModalKeepScroll();
+  },
+  selectAltCatalog(idx, exId) {
+    const alt = ui.modal?.draft?.alternatives?.[idx];
+    const ex = getExercise(exId);
+    if (!alt || !ex) return;
+    alt.id = ex.id;
+    alt.name = ex.name;
+    alt.equipment = ex.equipment;
+    rerenderModalKeepScroll();
+  },
+  editAltField(idx, field, val) {
+    const alt = ui.modal?.draft?.alternatives?.[idx];
+    if (!alt) return;
+    alt[field] = val;
+  },
+  moveAlt(idx, dir) {
+    const arr = ui.modal?.draft?.alternatives;
+    if (!Array.isArray(arr)) return;
+    const ni = idx + dir;
+    if (ni < 0 || ni >= arr.length) return;
+    [arr[idx], arr[ni]] = [arr[ni], arr[idx]];
+    rerenderModalKeepScroll();
+  },
+  removeAlt(idx) {
+    const arr = ui.modal?.draft?.alternatives;
+    if (!Array.isArray(arr)) return;
+    arr.splice(idx, 1);
+    rerenderModalKeepScroll();
+  },
+  resetAltsToSeed() {
+    const d = ui.modal?.draft;
+    if (!d) return;
+    const def = seedData?.exercises?.find(e => e.id === d.id);
+    if (!def || !Array.isArray(def.alternatives)) return;
+    d.alternatives = clone(def.alternatives);
+    rerenderModalKeepScroll();
+    toast('Подставлены замены из program.json (нажмите «Сохранить»)');
+  },
   saveExercise() {
     const d = ui.modal.draft;
     d.name = String(d.name || '').trim();
     if (!d.name) { toast('Введите название'); return; }
     d.weightStep = Math.max(0.5, numParse(d.weightStep, 2.5));
     d.restSec = Math.max(30, Math.round(numParse(d.restSec, 90)));
+
+    const rawAlts = Array.isArray(d.alternatives) ? d.alternatives : [];
+    const cleanedAlts = [];
+    const seenIds = new Set();
+
+    for (const a of rawAlts) {
+      const note = String(a.note || '').trim();
+      if (a.inCatalog) {
+        const target = getExercise(a.id);
+        if (!target || target.id === d.id) continue;
+        if (seenIds.has(target.id)) {
+          toast(`Замена «${target.name}» добавлена дважды`);
+          return;
+        }
+        seenIds.add(target.id);
+        cleanedAlts.push({
+          id: target.id,
+          name: target.name,
+          equipment: target.equipment,
+          inCatalog: true,
+          note
+        });
+      } else {
+        const altName = String(a.name || '').trim();
+        if (!altName) {
+          toast('Укажите название разовой замены или удалите пустую карточку');
+          return;
+        }
+        const altId = a.id || uid('alt');
+        seenIds.add(altId);
+        cleanedAlts.push({
+          id: altId,
+          name: altName,
+          equipment: a.equipment || d.equipment || 'machine',
+          inCatalog: false,
+          note
+        });
+      }
+    }
+    d.alternatives = cleanedAlts;
+
     if (ui.modal.isNew) {
       state.exercises.push(d);
     } else {
       const idx = state.exercises.findIndex(e => e.id === d.id);
       if (idx >= 0) state.exercises[idx] = d;
+      // Обновляем имя и инвентарь в ссылках у других упражнений
+      state.exercises.forEach(e => {
+        if (!Array.isArray(e.alternatives)) return;
+        e.alternatives.forEach(a => {
+          if (a.inCatalog && a.id === d.id) {
+            a.name = d.name;
+            a.equipment = d.equipment;
+          }
+        });
+      });
     }
     ui.modal = null;
     saveState();
@@ -2030,6 +2276,13 @@ window.App = {
   deleteExercise(id) {
     state.exercises = state.exercises.filter(e => e.id !== id);
     state.templates.forEach(t => { t.items = t.items.filter(it => it.exerciseId !== id); });
+    // Превращаем ссылки на удалённое упражнение в разовые, чтобы не потерять заметки
+    state.exercises.forEach(e => {
+      if (!Array.isArray(e.alternatives)) return;
+      e.alternatives = e.alternatives.map(a =>
+        a.inCatalog && a.id === id ? { ...a, inCatalog: false } : a
+      );
+    });
     ui.modal = null;
     saveState();
     render();
