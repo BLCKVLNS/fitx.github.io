@@ -2453,7 +2453,7 @@ window.App = {
 /* Initial Boot */
 async function init() {
   try {
-    const res = await fetch('./data/program.json', { cache: 'no-store' });
+    const res = await fetch('./data/program.json');
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const json = await res.json();
     if (!json.settings || !Array.isArray(json.exercises) || !Array.isArray(json.templates)) {
@@ -2480,3 +2480,17 @@ async function init() {
 }
 
 init();
+function registerSW() {
+  if (!('serviceWorker' in navigator)) return;
+  const isLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+  if (location.protocol !== 'https:' && !isLocal) return;
+  const doRegister = () => {
+    navigator.serviceWorker.register('./sw.js', { scope: './' })
+      .catch(err => console.warn('SW не зарегистрирован:', err));
+  };
+  if (document.readyState === 'complete') doRegister();
+  else window.addEventListener('load', doRegister);
+}
+
+registerSW();
+
