@@ -1,23 +1,40 @@
 :root {
-  --bg: #0b0d10;
-  --bg-elevated: #14181f;
-  --bg-card: #171c24;
-  --bg-input: #0f1318;
-  --border: #252c38;
-  --text: #f3f5f8;
-  --text-dim: #9aa4b5;
-  --text-muted: #697386;
-  --accent: #38bdf8;
-  --accent-soft: rgba(56, 189, 248, 0.14);
-  --green: #22c55e;
-  --green-soft: rgba(34, 197, 94, 0.15);
-  --yellow: #f59e0b;
-  --yellow-soft: rgba(245, 158, 11, 0.16);
-  --red: #ef4444;
-  --red-soft: rgba(239, 68, 68, 0.16);
-  --radius: 14px;
-  --radius-sm: 10px;
-  --nav-h: 66px;
+  --bg: #000000;
+  --bg-card: #1c1c1e;
+  --bg-card-2: #242426;
+  --bg-elevated: #161618;
+  --bg-input: #111113;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.14);
+  --specular: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+
+  --text: #f5f5f7;
+  --text-dim: #98989f;
+  --text-muted: #6e6e73;
+
+  /* Apple Fitness / Activity Ring palette */
+  --move: #fa114f;
+  --move-soft: rgba(250, 17, 79, 0.16);
+  --exercise: #92e82a;
+  --exercise-soft: rgba(146, 232, 42, 0.15);
+  --stand: #00f5ea;
+  --stand-soft: rgba(0, 245, 234, 0.15);
+
+  --lime: #a6ff00;
+  --accent: var(--lime);
+  --accent-soft: rgba(166, 255, 0, 0.14);
+  --blue: #0a84ff;
+  --green: #30d158;
+  --green-soft: rgba(48, 209, 88, 0.16);
+  --yellow: #ffd60a;
+  --yellow-soft: rgba(255, 214, 10, 0.16);
+  --red: #ff453a;
+  --red-soft: rgba(255, 69, 58, 0.16);
+
+  --radius: 22px;
+  --radius-md: 16px;
+  --radius-sm: 12px;
+  --nav-h: 64px;
   --safe-b: env(safe-area-inset-bottom, 0px);
   --safe-t: env(safe-area-inset-top, 0px);
 }
@@ -32,62 +49,103 @@ html, body {
   padding: 0;
   background: var(--bg);
   color: var(--text);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   font-size: 15px;
   line-height: 1.4;
   min-height: 100%;
+  -webkit-font-smoothing: antialiased;
 }
 
 body {
   padding-top: var(--safe-t);
-  padding-bottom: calc(var(--nav-h) + var(--safe-b) + 24px);
+  padding-bottom: calc(var(--nav-h) + var(--safe-b) + 40px);
 }
 
 body.has-timer {
-  padding-bottom: calc(var(--nav-h) + var(--safe-b) + 104px);
+  padding-bottom: calc(var(--nav-h) + var(--safe-b) + 124px);
 }
 
 .app-shell {
-  max-width: 560px;
+  max-width: 520px;
   margin: 0 auto;
-  padding: 14px 14px 20px;
+  padding: 12px 16px 20px;
 }
 
-/* Header */
+.num,
+.val,
+.rest-time,
+#workout-clock,
+.ring-val,
+.set-num,
+.stepper input {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Icons */
+.ico {
+  width: 18px;
+  height: 18px;
+  display: inline-block;
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+.ico-sm { width: 15px; height: 15px; }
+.ico-lg { width: 22px; height: 22px; }
+
+/* Large iOS Header */
 .topbar {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 14px;
+  gap: 12px;
+  padding: 8px 2px 14px;
+}
+
+.topbar-eyebrow {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 2px;
 }
 
 .topbar h1 {
   margin: 0;
-  font-size: 22px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: -0.032em;
+  line-height: 1.08;
 }
 
 .topbar .sub {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-dim);
-  margin-top: 2px;
+  margin-top: 4px;
 }
 
 .topbar-actions {
   display: flex;
   align-items: center;
   gap: 8px;
+  padding-bottom: 3px;
 }
 
 /* Cards & Layout */
 .card {
   background: var(--bg-card);
   border: 1px solid var(--border);
+  box-shadow: var(--specular);
   border-radius: var(--radius);
-  padding: 14px;
+  padding: 16px;
   margin-bottom: 12px;
+}
+
+.card-subtle {
+  background: var(--bg-card-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 12px;
 }
 
 .card-header {
@@ -95,13 +153,23 @@ body.has-timer {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
 }
 
 .card-title {
-  font-size: 15px;
-  font-weight: 600;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
   margin: 0;
+}
+
+.section-label {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-dim);
+  margin: 18px 4px 8px;
 }
 
 .row {
@@ -131,23 +199,25 @@ body.has-timer {
 
 .grid-3 {
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-columns: repeat(3, 1fr);
   gap: 8px;
 }
 
 .muted { color: var(--text-dim); }
-.small { font-size: 12px; }
-.xs { font-size: 11px; color: var(--text-muted); }
+.small { font-size: 13px; }
+.xs { font-size: 12px; color: var(--text-dim); }
+
 
 /* Badges & Pills */
 .badge {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 4px 9px;
+  padding: 4px 10px;
   border-radius: 999px;
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 700;
+  letter-spacing: 0.01em;
   border: 1px solid transparent;
   white-space: nowrap;
 }
