@@ -98,6 +98,13 @@ function startOfWeekStr() {
   return localIso(d);
 }
 
+function addDaysIso(iso, days) {
+  const [y, m, d] = iso.split('-').map(Number);
+  const dt = new Date(y, (m || 1) - 1, d || 1, 12, 0, 0, 0);
+  dt.setDate(dt.getDate() + days);
+  return localIso(dt);
+}
+
 function fmtShortDate(iso) {
   if (!iso) return '—';
   const [y, m, d] = iso.split('-').map(Number);
@@ -240,7 +247,7 @@ function createInitialState(withDemo = true) {
   return {
     version: 1,
     isDemo: withDemo,
-    settings: clone(seedData.settings),
+    settings: { weeklyMinutesGoal: 180, ...clone(seedData.settings) },
     exercises: clone(seedData.exercises),
     templates: clone(seedData.templates),
     workouts: demo.workouts,
@@ -265,11 +272,10 @@ function normalizeState(raw) {
       alternatives: def && Array.isArray(def.alternatives) ? clone(def.alternatives) : []
     };
   });
-
   return {
     version: 1,
     isDemo: Boolean(raw.isDemo),
-    settings: { ...clone(seedData.settings), ...(raw.settings || {}) },
+    settings: { weeklyMinutesGoal: 180, ...clone(seedData.settings), ...(raw.settings || {}) },
     exercises,
     templates: Array.isArray(raw.templates) && raw.templates.length ? raw.templates : clone(seedData.templates),
     workouts: Array.isArray(raw.workouts) ? raw.workouts : [],
@@ -562,7 +568,93 @@ function startWorkoutFromTemplate(templateId, readiness) {
   toast(`Старт: ${ZONE_META[zone].label} режим`);
 }
 
-/* ---- Rest Timer (Date.now based) ---- */
+/* ---- Apple Fitness Ring & Gauge Builders ---- */
+function renderNestedRings(strengthRatio, kcalRatio, minRatio) {
+  const rings = [
+    { r: 60, ratio: strengthRatio, grad: 'grad-move', track: 'rgba(250, 17, 79, 0.22)' },
+    { r: 44, ratio: kcalRatio, grad: 'grad-exercise', track: 'rgba(146, 232, 42, 0.20)' },
+    { r: 28, ratio: minRatio, grad: 'grad-stand', track: 'rgba(0, 245, 234, 0.20)' }
+  ];
+
+  const paths = rings.map(item => {
+    const c = 2 * Math.PI * item.r;
+    const clamped = Math.max(0, Math.min(1, item.ratio));
+    const offset = c * (1 - clamped);
+    return `
+      <circle cx="74" cy="74" r="${item.r}" fill="none" stroke="${item.track}" stroke-width="13"/>
+      ${clamped > 0 ? `<circle class="ring-progress" cx="74" cy="74" r="${item.r}" fill="none" stroke="url(#${item.grad})" stroke-width="13" stroke-linecap="round" stroke-dasharray="${c.toFixed(2)}" stroke-dashoffset="${offset.toFixed(2)}"/>` : ''}
+    `;
+  }).join('');
+
+  return `
+    <svg viewBox="0 0 148 148" width="148" height="148" style="transform:rotate(-90deg);overflow:visible">
+      <defs>
+        <linearGradient id="grad-move" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#fa114f"/>
+          <stop offset="100%" stop-color="#ff5e7e"/>
+        </linearGradient>
+        <linearGradient id="grad-exercise" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#76d814"/>
+          <stop offset="100%" stop-color="#c6ff3c"/>
+        </linearGradient>
+        <linearGradient id="grad-stand" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#00c7ff"/>
+          <stop offset="100%" stop-color="#00f5ea"/>
+        </linearGradient>
+      </defs>
+      ${paths}
+    </svg>
+  `;
+}
+
+function renderWeekStrip() {
+  const start = startOfWeekStr();
+  const today = todayStr(0);
+  const labels = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+  const workoutDays = new Set(state.workouts.map(w => w.date));
+  const activityDays = new Set(state.extraActivities.map(a => a.date));
+
+  return `
+    <div class="week-strip">
+      ${labels.map((lbl, i) => {
+        const d = addDaysIso(start, i);
+        const hasW = workoutDays.has(d);
+        const hasA = activityDays.has(d);
+        const isToday = d === today;
+        return `
+          <div class="week-day ${isToday ? 'today' : ''}">
+            <svg viewBox="0 0 28 28" width="26" height="26" style="transform:rotate(-90deg)">
+              <circle cx="14" cy="14" r="10.5" fill="none" stroke="${hasW ? '#fa114f' : 'rgba(255,255,255,0.12)'}" stroke-width="3.2"/>
+              <circle cx="14" cy="14" r="6" fill="none" stroke="${hasA ? '#92e82a' : 'rgba(255,255,255,0.08)'}" stroke-width="3"/>
+            </svg>
+            <span class="week-day-label">${lbl}</span>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+}
+
+function renderReadinessArc(score, zone) {
+  const zm = ZONE_META[zone];
+  const r = 74;
+  const halfC = Math.PI * r;
+  const ratio = Math.max(0.08, Math.min(1, score / 9));
+  const offset = halfC * (1 - ratio);
+
+  return `
+    <div class="arc-wrap">
+      <svg viewBox="0 0 200 112" width="200" height="112">
+        <path d="M 26 96 A 74 74 0 0 1 174 96" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="14" stroke-linecap="round"/>
+        <path class="ring-progress" d="M 26 96 A 74 74 0 0 1 174 96" fill="none" stroke="${zm.color}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${halfC.toFixed(2)}" stroke-dashoffset="${offset.toFixed(2)}"/>
+        <text x="100" y="76" text-anchor="middle" fill="#f5f5f7" font-size="36" font-weight="800" style="font-variant-numeric:tabular-nums">${score}</text>
+        <text x="100" y="96" text-anchor="middle" fill="${zm.color}" font-size="12" font-weight="700" letter-spacing="0.06em">${zm.label.toUpperCase()} · ИЗ 9</text>
+      </svg>
+    </div>
+  `;
+}
+
+/* ---- Rest Timer (Date.now based, smart DOM updates) ---- */
 function startRestTimer(seconds) {
   const sec = Math.max(10, Math.round(seconds || state.settings.defaultRestSec || 90));
   state.restTimer = {
@@ -721,8 +813,10 @@ function renderToday() {
   const ws = getWeeklyStats();
   const nextTpl = getNextTemplate();
   const yKcal = getYesterdayKcal();
-  const strengthPct = Math.min(100, Math.round((ws.strengthCount / Math.max(1, state.settings.weeklyStrengthGoal)) * 100));
-  const kcalPct = Math.min(100, Math.round((ws.activeKcal / Math.max(1, state.settings.weeklyActiveKcalGoal)) * 100));
+  const strengthGoal = Math.max(1, state.settings.weeklyStrengthGoal || 3);
+  const kcalGoal = Math.max(1, state.settings.weeklyActiveKcalGoal || 1500);
+  const minGoal = Math.max(1, state.settings.weeklyMinutesGoal || 180);
+
   const latestMetric = [...state.bodyMetrics].sort((a, b) => b.date.localeCompare(a.date))[0];
   const prevMetric = [...state.bodyMetrics].sort((a, b) => b.date.localeCompare(a.date))[1];
   const wDelta = latestMetric && prevMetric && latestMetric.weightKg && prevMetric.weightKg
@@ -732,88 +826,127 @@ function renderToday() {
   return `
     <div class="topbar">
       <div>
-        <h1>Сегодня</h1>
-        <div class="sub">${fmtTodayLabel()}</div>
+        <div class="topbar-eyebrow">${fmtTodayEyebrow()}</div>
+        <h1>Обзор</h1>
       </div>
       <div class="topbar-actions">
         ${state.isDemo ? `<span class="badge badge-demo" onclick="App.goSettings()">Демо</span>` : ''}
-        <button class="btn-icon" title="Настройки" onclick="App.goSettings()">⚙</button>
+        <button class="btn-icon" title="Настройки" onclick="App.goSettings()">${ICONS.settings}</button>
       </div>
     </div>
 
-    <div class="card">
-      <div class="card-header">
-        <h2 class="card-title">Баланс этой недели</h2>
-        <span class="badge badge-neutral">с понедельника</span>
+    <div class="rings-hero">
+      <div class="row-between" style="margin-bottom:12px">
+        <h2 class="card-title">Кольца недели</h2>
+        <span class="badge badge-neutral">с ${fmtShortDate(startOfWeekStr())}</span>
       </div>
-      <div class="progress-block">
-        <div class="row-between small">
-          <span>Силовые в зале</span>
-          <strong>${ws.strengthCount} / ${state.settings.weeklyStrengthGoal}</strong>
+
+      <div class="rings-layout">
+        <div class="rings-svg-wrap">
+          ${renderNestedRings(ws.strengthCount / strengthGoal, ws.activeKcal / kcalGoal, ws.minutes / minGoal)}
         </div>
-        <div class="progress-bar"><div class="progress-fill" style="width:${strengthPct}%;background:var(--accent)"></div></div>
-      </div>
-      <div class="progress-block">
-        <div class="row-between small">
-          <span>Активные ккал (часы)</span>
-          <strong>${ws.activeKcal} / ${state.settings.weeklyActiveKcalGoal} ккал</strong>
-        </div>
-        <div class="progress-bar"><div class="progress-fill" style="width:${kcalPct}%;background:var(--green)"></div></div>
-      </div>
-      <div class="grid-2" style="margin-top:12px">
-        <div class="stat-box">
-          <div class="xs">Время доп. активности</div>
-          <div class="val">${ws.minutes} мин</div>
-        </div>
-        <div class="stat-box">
-          <div class="xs">Дистанция</div>
-          <div class="val">${ws.distanceKm.toFixed(1)} км</div>
+        <div class="ring-metrics">
+          <div>
+            <div class="ring-metric-label"><span class="ring-dot" style="background:var(--move)"></span>Силовые</div>
+            <div class="ring-val" style="color:var(--move)">${ws.strengthCount}<span> / ${strengthGoal} тр.</span></div>
+          </div>
+          <div>
+            <div class="ring-metric-label"><span class="ring-dot" style="background:var(--exercise)"></span>Активные ккал</div>
+            <div class="ring-val" style="color:var(--exercise)">${ws.activeKcal}<span> / ${kcalGoal}</span></div>
+          </div>
+          <div>
+            <div class="ring-metric-label"><span class="ring-dot" style="background:var(--stand)"></span>Кардио и ходьба</div>
+            <div class="ring-val" style="color:var(--stand)">${ws.minutes}<span> / ${minGoal} мин</span></div>
+          </div>
         </div>
       </div>
+
+      ${renderWeekStrip()}
     </div>
 
-    <div class="card" style="border-color: rgba(56,189,248,0.4)">
+    <div class="hero-workout ${state.activeWorkout ? 'active' : ''}">
       ${state.activeWorkout ? `
-        <div class="row-between" style="margin-bottom:8px">
+        <div class="row-between">
           <span class="badge ${ZONE_META[state.activeWorkout.readiness.zone].badge}">
             <span class="dot ${ZONE_META[state.activeWorkout.readiness.zone].dot}"></span>
             Идёт тренировка
           </span>
-          <span class="small muted">${fmtClock(Math.floor((Date.now() - state.activeWorkout.startedAt) / 1000))}</span>
+          <span class="small muted num">${fmtClock(Math.floor((Date.now() - state.activeWorkout.startedAt) / 1000))}</span>
         </div>
-        <div style="font-size:17px;font-weight:700;margin-bottom:10px">${esc(state.activeWorkout.templateName)}</div>
-        <button class="btn btn-primary btn-full" onclick="App.switchTab('gym')">Вернуться в зал →</button>
+        <div class="hero-workout-title">${esc(state.activeWorkout.templateName)}</div>
+        <button class="btn btn-green btn-full" style="margin-top:8px" onclick="App.switchTab('gym')">
+          ${ICONS.play} Вернуться в зал
+        </button>
       ` : `
-        <div class="row-between" style="margin-bottom:6px">
+        <div class="row-between">
           <span class="badge badge-accent">Следующая по плану</span>
           ${yKcal >= state.settings.heavyYesterdayKcalThreshold
             ? `<span class="badge badge-yellow">Вчера ${yKcal} ккал (−1)</span>`
             : `<span class="xs">Вчера: ${yKcal} ккал</span>`}
         </div>
-        <div style="font-size:18px;font-weight:700;margin:4px 0 6px">${nextTpl ? esc(nextTpl.name) : 'Нет шаблонов'}</div>
-        <div class="small muted" style="margin-bottom:12px">
-          ${nextTpl ? `${nextTpl.items.length} упр. · ${nextTpl.items.reduce((s, i) => s + Number(i.sets || 0), 0)} подходов` : 'Создайте шаблон во вкладке «План»'}
+        <div class="hero-workout-title">${nextTpl ? esc(nextTpl.name) : 'Нет шаблонов'}</div>
+        <div class="row small muted" style="gap:12px;margin-bottom:14px">
+          ${nextTpl ? `
+            <span class="row" style="gap:4px">${ICONS.layers} ${nextTpl.items.length} упр.</span>
+            <span class="row" style="gap:4px">${ICONS.dumbbell} ${nextTpl.items.reduce((s, i) => s + Number(i.sets || 0), 0)} подх.</span>
+          ` : 'Создайте шаблон во вкладке «План»'}
         </div>
-        ${nextTpl ? `<button class="btn btn-primary btn-full" onclick="App.openReadiness('${esc(nextTpl.id)}')">Начать тренировку</button>` : ''}
+        ${nextTpl ? `<button class="btn btn-primary btn-full" onclick="App.openReadiness('${esc(nextTpl.id)}')">${ICONS.play} Начать тренировку</button>` : ''}
       `}
     </div>
 
+    <div class="section-label">Показатели</div>
     <div class="grid-2">
-      <button class="btn btn-full" style="min-height:56px;flex-direction:column;gap:2px;padding:10px" onclick="App.openActivitySheet()">
-        <span>+ Активность с часов</span>
-        <span class="xs">время · км · ккал</span>
+      <button class="bento-tile" onclick="App.openActivitySheet()">
+        <div class="bento-head">
+          <span>Активность</span>
+          <span class="bento-icon" style="background:var(--exercise-soft);color:var(--exercise)">${ICONS.flame}</span>
+        </div>
+        <div>
+          <div class="bento-val">+ С часов</div>
+          <div class="bento-sub">время · км · ккал</div>
+        </div>
       </button>
-      <button class="btn btn-full" style="min-height:56px;flex-direction:column;gap:2px;padding:10px" onclick="App.openBodyQuick()">
-        <span>${latestMetric ? `${latestMetric.weightKg} кг` : '+ Вес тела'}</span>
-        <span class="xs">${wDelta !== null ? `${Number(wDelta) > 0 ? '+' : ''}${wDelta} кг к прошлому` : 'Замеры тела'}</span>
+
+      <button class="bento-tile" onclick="App.openBodyQuick()">
+        <div class="bento-head">
+          <span>Вес тела</span>
+          <span class="bento-icon" style="background:var(--stand-soft);color:var(--stand)">${ICONS.scale}</span>
+        </div>
+        <div>
+          <div class="bento-val">${latestMetric ? `${latestMetric.weightKg} кг` : '—'}</div>
+          <div class="bento-sub">${wDelta !== null ? `${Number(wDelta) > 0 ? '+' : ''}${wDelta} кг к прошлому` : 'Добавить замер'}</div>
+        </div>
+      </button>
+
+      <button class="bento-tile" onclick="App.openBalance()">
+        <div class="bento-head">
+          <span>Дистанция</span>
+          <span class="bento-icon" style="background:var(--move-soft);color:var(--move)">${ICONS.route}</span>
+        </div>
+        <div>
+          <div class="bento-val">${ws.distanceKm.toFixed(1)} км</div>
+          <div class="bento-sub">за эту неделю</div>
+        </div>
+      </button>
+
+      <button class="bento-tile" onclick="App.openHistory()">
+        <div class="bento-head">
+          <span>Тренировки</span>
+          <span class="bento-icon" style="background:rgba(10,132,255,0.16);color:var(--blue)">${ICONS.history}</span>
+        </div>
+        <div>
+          <div class="bento-val">${state.workouts.length}</div>
+          <div class="bento-sub">всего в журнале</div>
+        </div>
       </button>
     </div>
 
     ${state.isDemo ? `
-      <div class="card" style="margin-top:12px;border-color:rgba(245,158,11,0.35);background:rgba(245,158,11,0.06)">
+      <div class="card" style="margin-top:12px;border-color:rgba(255,214,10,0.28);background:rgba(255,214,10,0.06)">
         <div class="row-between">
           <div class="small">
-            <strong style="color:var(--yellow)">Загружена демо-история</strong>
+            <strong style="color:var(--yellow)">Демо-режим активен</strong>
             <div class="xs" style="margin-top:2px">Вчерашний заезд (640 ккал) включён для проверки автопоправки Светофора.</div>
           </div>
           <button class="btn btn-sm" onclick="App.goSettings()">Сброс</button>
@@ -1216,6 +1349,10 @@ function renderPlan() {
             <input type="number" min="100" step="50" value="${s.weeklyActiveKcalGoal}" onchange="App.updateSetting('weeklyActiveKcalGoal', Number(this.value))">
           </label>
           <label class="field">Порог «вчера тяжело» (ккал)
+          <label class="field">Минуты кардио/нед
+            <input type="number" min="30" step="15" value="${s.weeklyMinutesGoal || 180}" onchange="App.updateSetting('weeklyMinutesGoal', Number(this.value))">
+          </label>
+          <label class="field">Порог «вчера тяжело»
             <input type="number" min="100" step="50" value="${s.heavyYesterdayKcalThreshold}" onchange="App.updateSetting('heavyYesterdayKcalThreshold', Number(this.value))">
           </label>
           <label class="field">Отдых по умолчанию (с)
@@ -1314,6 +1451,7 @@ function renderModal() {
           </div>
 
           <label class="field" style="margin-bottom:12px">Шаблон тренировки
+          ${renderReadinessArc(score, zone)}
             <select onchange="App.updateReadiness('templateId', this.value)">
               ${state.templates.map(t => `<option value="${esc(t.id)}" ${t.id === m.templateId ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}
             </select>
@@ -1763,6 +1901,20 @@ window.App = {
     if (!state) return;
     ui.tab = 'plan';
     ui.planSub = 'settings';
+    render();
+    window.scrollTo({ top: 0 });
+  },
+  openBalance() {
+    if (!state) return;
+    ui.tab = 'progress';
+    ui.progressSub = 'balance';
+    render();
+    window.scrollTo({ top: 0 });
+  },
+  openHistory() {
+    if (!state) return;
+    ui.tab = 'progress';
+    ui.progressSub = 'history';
     render();
     window.scrollTo({ top: 0 });
   },
